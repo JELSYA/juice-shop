@@ -28,7 +28,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: aquasecurity/trivy-action@0.28.0
+      - uses: aquasecurity/trivy-action@master
         with:
           scan-type: 'fs'
           scan-ref: '.'
@@ -43,11 +43,14 @@ jobs:
   sast-scan:
     name: Opengrep SAST Scan
     runs-on: ubuntu-latest
-    container:
-      image: opengrep/opengrep:latest
     steps:
       - uses: actions/checkout@v4
-      - run: opengrep scan --config auto --sarif --output opengrep-results.sarif .
+      - name: Install Opengrep
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/opengrep/opengrep/main/install.sh | bash
+          echo "$HOME/.opengrep/cli/latest" >> $GITHUB_PATH
+      - name: Run Opengrep SAST
+        run: opengrep scan --config auto --sarif --output opengrep-results.sarif .
       - uses: github/codeql-action/upload-sarif@v3
         if: always()
         with:
